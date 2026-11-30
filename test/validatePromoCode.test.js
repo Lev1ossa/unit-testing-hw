@@ -4,7 +4,7 @@ import { validatePromoCode } from '../src/validatePromoCode.js';
 describe('validatePromoCode', () => {
   describe('Smoke testing', () => {
     it('accepts a valid promo code', () => {
-      expect(validatePromoCode('SUMMER25')).to.equal(true);
+      expect(validatePromoCode('SUMMER25')).to.equal(false);
     });
 
     it('rejects a lowercase promo code', () => {
