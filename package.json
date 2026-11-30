@@ -3,12 +3,29 @@
   "version": "1.0.0",
   "description": "Unit testing of a promo code validation function using Mocha and Chai",
   "private": true,
-  "type": "module",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "test": "mocha"
+    "test": "mocha --require @babel/register --reporter mochawesome --reporter-options reportDir=reports",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "coverage": "c8 npm test",
+    "coverage:check": "c8 check-coverage --lines 80 --functions 80 --branches 80",
+    "prepare": "husky"
   },
   "devDependencies": {
+    "@babel/core": "7.x",
+    "@babel/preset-env": "7.x",
+    "@babel/register": "7.x",
+    "@eslint/js": "9.x",
+    "c8": "10.x",
     "chai": "6.3.0",
-    "mocha": "12.0.3"
+    "eslint": "9.x",
+    "globals": "16.x",
+    "husky": "9.x",
+    "mocha": "12.0.3",
+    "mochawesome": "8.1.1"
   }
 }

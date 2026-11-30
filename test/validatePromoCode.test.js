@@ -1,30 +1,46 @@
 import { expect } from 'chai';
-import { beforeEach, describe, it } from 'mocha';
 import { validatePromoCode } from '../src/validatePromoCode.js';
 
 describe('validatePromoCode', () => {
   describe('Smoke testing', () => {
     it('accepts a valid promo code', () => {
-      expect(validatePromoCode('SUMMER25')).to.be.true;
+      expect(validatePromoCode('SUMMER25')).to.equal(true);
     });
 
     it('rejects a lowercase promo code', () => {
-      expect(validatePromoCode('summer25')).to.be.false;
+      expect(validatePromoCode('summer25')).to.equal(false);
     });
 
     it('rejects a short promo code', () => {
-      expect(validatePromoCode('VIP1')).to.be.false;
+      expect(validatePromoCode('VIP1')).to.equal(false);
     });
   });
 
   describe('Domain testing', () => {
     describe('Positive testing', () => {
-      it('accepts a promo code containing only digits', () => {
-        expect(validatePromoCode('12345678')).to.be.true;
-      });
+      const testCases = [
+        {
+          name: 'accepts a promo code containing only digits',
+          value: '12345678'
+        },
+        {
+          name: 'accepts a promo code with separated hyphens',
+          value: 'SALE-20-26'
+        },
+        {
+          name: 'accepts a minimum-length promo code with a hyphen',
+          value: 'AB-123'
+        },
+        {
+          name: 'accepts a maximum-length promo code with hyphens',
+          value: 'AB-12-CD-345'
+        }
+      ];
 
-      it('accepts a promo code with separated hyphens', () => {
-        expect(validatePromoCode('SALE-20-26')).to.be.true;
+      testCases.forEach(({ name, value }) => {
+        it(name, () => {
+          expect(validatePromoCode(value)).to.equal(true);
+        });
       });
     });
 
@@ -59,13 +75,30 @@ describe('validatePromoCode', () => {
         {
           name: 'rejects consecutive hyphens',
           change: (code) => code.replace('2026', '--2026')
+        },
+        {
+          name: 'rejects a tab character',
+          change: (code) => code.replace('2026', '\t2026')
+        },
+        {
+          name: 'rejects a newline character',
+          change: (code) => `${code}\n`
+        },
+        {
+          name: 'rejects non-Latin letters',
+          change: (code) => code.replace('SALE', 'СКИДКА')
+        },
+        {
+          name: 'rejects a Unicode dash',
+          change: (code) => code.replace('2026', '–2026')
         }
       ];
 
       testCases.forEach(({ name, change }) => {
         it(name, () => {
           promoCode = change(promoCode);
-          expect(validatePromoCode(promoCode)).to.be.false;
+
+          expect(validatePromoCode(promoCode)).to.equal(false);
         });
       });
     });
@@ -83,6 +116,7 @@ describe('validatePromoCode', () => {
       testCases.forEach(({ length, expected }) => {
         it(`returns ${expected} for a promo code of length ${length}`, () => {
           const promoCode = 'A'.repeat(length);
+
           expect(validatePromoCode(promoCode)).to.equal(expected);
         });
       });
@@ -93,12 +127,16 @@ describe('validatePromoCode', () => {
         { name: 'a number', value: 12345678 },
         { name: 'null', value: null },
         { name: 'undefined', value: undefined },
-        { name: 'an array', value: ['SALE2026'] }
+        { name: 'an array', value: ['SALE2026'] },
+        { name: 'a boolean', value: true },
+        { name: 'an object', value: { promoCode: 'SALE2026' } },
+        { name: 'a bigint', value: 12345678n },
+        { name: 'a symbol', value: Symbol('SALE2026') }
       ];
 
       testCases.forEach(({ name, value }) => {
         it(`rejects ${name}`, () => {
-          expect(validatePromoCode(value)).to.be.false;
+          expect(validatePromoCode(value)).to.equal(false);
         });
       });
     });
