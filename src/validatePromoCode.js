@@ -7,3 +7,5 @@ export function validatePromoCode(promoCode) {
 
   return true;
 }
+
+const unusedForCi = 1;
