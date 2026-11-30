@@ -2,22 +2,21 @@
 
 ## Project Purpose
 
-This project demonstrates unit testing in JavaScript using Mocha and Chai.
+This project demonstrates JavaScript unit testing and automated
+quality control using Mocha, Chai, Babel, ESLint, c8, Husky,
+Mochawesome, and GitHub Actions.
 
-The main goal is to verify the behavior of a promo code validation function
-using smoke testing, positive and negative testing, boundary value analysis,
-equivalence classes, and robustness testing.
+Practice Task 1 focuses on unit testing techniques.
+Practice Task 2 extends the project with test infrastructure,
+code coverage, and automated quality checks.
 
 ## Business Logic
 
-The `validatePromoCode` function validates the format of a promo code entered
-by a customer during checkout in an online store.
+The `validatePromoCode` function validates the format of a promo
+code entered by a customer during checkout in an online store.
 
-The function allows the application to reject incorrectly formatted promo
-codes before performing further validation.
-
-The function does not check whether a promo code exists, has expired, or
-can be applied to a specific order.
+The function does not check whether a promo code exists,
+has expired, or can be applied to a specific order.
 
 ## Function Specification
 
@@ -29,8 +28,6 @@ can be applied to a specific order.
 
 ### Output
 
-The function returns a boolean value:
-
 - `true` - the promo code satisfies all business rules.
 - `false` - the promo code violates at least one business rule.
 
@@ -39,10 +36,12 @@ The function returns a boolean value:
 1. The promo code must be a string.
 2. The minimum length is 6 characters.
 3. The maximum length is 12 characters.
-4. Only uppercase Latin letters (A-Z), digits (0-9), and hyphens are allowed.
+4. Only uppercase Latin letters (A-Z), digits (0-9), and
+   hyphens are allowed.
 5. The promo code must not start or end with a hyphen.
 6. Consecutive hyphens are not allowed.
-7. Invalid data types must be rejected without throwing an exception.
+7. Invalid data types must be rejected without throwing
+   an exception.
 
 ### Examples
 
@@ -61,108 +60,74 @@ The function returns a boolean value:
 
 ## Test Suite
 
-The test suite contains 21 automated unit tests divided into two main groups:
-Smoke Testing and Domain Testing.
+The test suite contains 31 automated unit tests.
 
-### Smoke Testing
+| Test Category           | Number of Tests |
+| ----------------------- | --------------: |
+| Smoke Testing           |               3 |
+| Positive Testing        |               4 |
+| Negative Testing        |              10 |
+| Boundary Value Analysis |               6 |
+| Robustness Testing      |               8 |
+| Total                   |              31 |
 
-Three tests verify the basic functionality:
+Practice Task 2 adds 10 tests to the original test suite.
 
-- Acceptance of a valid promo code.
-- Rejection of lowercase letters.
-- Rejection of a short promo code.
-
-### Domain Testing
-
-Domain testing includes 18 tests divided into four categories.
-
-#### Positive Testing
-
-Two tests verify valid input:
-
-- Promo code containing only digits.
-- Promo code containing separated hyphens.
-
-#### Negative Testing
-
-Six tests verify invalid input:
-
-- Empty string.
-- Spaces.
-- Forbidden characters.
-- Leading hyphen.
-- Trailing hyphen.
-- Consecutive hyphens.
-
-#### Boundary Value Analysis
-
-Six tests verify the minimum and maximum allowed lengths.
-
-| Length | Expected Output |
-| ------ | --------------- |
-| 5      | `false`         |
-| 6      | `true`          |
-| 7      | `true`          |
-| 11     | `true`          |
-| 12     | `true`          |
-| 13     | `false`         |
-
-Both boundaries and their neighboring values are tested.
-
-#### Robustness Testing
-
-Four tests verify that invalid data types are rejected without throwing
-exceptions:
-
-- Number.
-- Null.
-- Undefined.
-- Array.
+The additional tests cover valid hyphenated promo codes at
+length boundaries, whitespace characters, non-Latin letters,
+Unicode dashes, and additional invalid data types.
 
 ## Testing Techniques
 
-### Equivalence Class Partitioning
+- Smoke testing.
+- Positive and negative testing.
+- Equivalence class partitioning.
+- Boundary value analysis.
+- Robustness testing.
+- Dynamic test generation.
 
-Input values are divided into valid and invalid equivalence classes
-based on their length, character composition, format, and data type.
+The `beforeEach` hook initializes a valid promo code before
+each negative test.
 
-### Lifecycle Hooks
-
-The `beforeEach` hook initializes a valid promo code before every
-negative test.
-
-Each negative test modifies the initial value to violate a specific
-business rule.
-
-This ensures that every negative test starts with the same input
-and does not depend on previous tests.
-
-### Dynamic Test Generation
-
-Negative tests, boundary tests, and robustness tests are generated
-dynamically from arrays of test cases using `forEach`.
-
-This approach reduces code duplication and makes the test suite easier
-to maintain and extend.
+Parameterized test cases reduce code duplication and make
+the test suite easier to maintain and extend.
 
 ## Technologies
 
-- JavaScript (ES Modules)
-- Node.js
-- Mocha
-- Chai
-- npm
-- Git
+| Tool           | Purpose                                 |
+| -------------- | --------------------------------------- |
+| JavaScript     | Application and test implementation     |
+| Node.js        | JavaScript runtime                      |
+| Mocha          | Unit test framework                     |
+| Chai           | Assertion library                       |
+| Babel          | JavaScript and ES Module transformation |
+| Mochawesome    | HTML test reporting                     |
+| ESLint         | Static code analysis                    |
+| c8             | Code coverage measurement               |
+| Husky          | Git pre-commit checks                   |
+| GitHub Actions | Automated linting and testing           |
+
+Source and test files use ES Module syntax.
+Babel transforms ES Modules into CommonJS at runtime
+using `@babel/register`.
 
 ## Project Structure
 
 ```text
-hw1/
+unit-testing-hw/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── .husky/
+│   └── pre-commit
 ├── src/
 │   └── validatePromoCode.js
 ├── test/
 │   └── validatePromoCode.test.js
+├── .c8rc.json
 ├── .gitignore
+├── babel.config.js
+├── eslint.config.js
 ├── package.json
 ├── package-lock.json
 └── README.md
@@ -178,47 +143,129 @@ Install project dependencies:
 npm ci
 ```
 
-## Running Tests
+Husky is initialized automatically by the prepare script.
 
-Run all unit tests:
+## Available Scripts
 
-```bash
-npm test
-```
+| Command                  | Description                                    |
+| ------------------------ | ---------------------------------------------- |
+| `npm test`               | Run all unit tests and generate an HTML report |
+| `npm run lint`           | Check the project for code quality issues      |
+| `npm run lint:fix`       | Automatically fix supported lint issues        |
+| `npm run coverage`       | Run tests and generate coverage reports        |
+| `npm run coverage:check` | Validate coverage thresholds                   |
+| `npm run prepare`        | Initialize Husky Git hooks                     |
 
-Run only smoke tests:
+## Running Specific Tests
+
+Run smoke tests:
 
 ```bash
 npm test -- --grep "Smoke testing"
 ```
 
-Run only domain tests:
+Run domain tests:
 
 ```bash
 npm test -- --grep "Domain testing"
 ```
 
-Run only boundary tests:
+Run boundary tests:
 
 ```bash
 npm test -- --grep "Boundary value analysis"
 ```
 
-Run only robustness tests:
+Run robustness tests:
 
 ```bash
 npm test -- --grep "Robustness testing"
 ```
 
-## Expected Test Results
+## Test Reports
 
-| Test Category           | Number of Tests |
-| ----------------------- | --------------- |
-| Smoke Testing           | 3               |
-| Positive Testing        | 2               |
-| Negative Testing        | 6               |
-| Boundary Value Analysis | 6               |
-| Robustness Testing      | 4               |
-| Total                   | 21              |
+Run all tests:
 
-All 21 tests are expected to pass.
+```bash
+npm test
+```
+
+The Mochawesome HTML report is generated at:
+
+`reports/mochawesome.html`
+
+## Code Coverage
+
+Generate coverage reports:
+
+```bash
+npm run coverage
+```
+
+Validate coverage thresholds:
+
+```bash
+npm run coverage:check
+```
+
+Coverage is measured for all JavaScript files in `src/`.
+
+### Coverage Results
+
+| Metric     | Required | Actual |
+| ---------- | -------: | -----: |
+| Statements |        - |   100% |
+| Lines      |      80% |   100% |
+| Functions  |      80% |   100% |
+| Branches   |      80% |   100% |
+
+The HTML coverage report is generated at:
+
+`coverage/index.html`
+
+The coverage check fails if any required metric is below 80%.
+
+## Pre-commit Checks
+
+Husky automatically runs the following commands before commits:
+
+```bash
+npm run lint && npm run test
+```
+
+A commit is blocked if linting or unit testing fails.
+
+## GitHub Actions CI/CD
+
+The workflow is defined in `.github/workflows/ci.yml`.
+
+It runs automatically on pushes to any branch and when
+a pull request is opened, updated, or reopened.
+
+The workflow consists of two sequential jobs:
+
+1. Lint - runs ESLint.
+2. Test - runs unit tests, generates coverage reports,
+   and validates coverage thresholds.
+
+Both jobs use Node.js 22 and install dependencies with `npm ci`.
+
+The Test job runs only if the Lint job succeeds.
+A failed check causes the workflow to fail.
+
+Test and coverage reports are available as workflow artifacts
+under the name `test-reports` for 30 days.
+
+Workflow results are available in the Actions tab of the
+GitHub repository.
+
+## Expected Results
+
+- All 31 unit tests pass.
+- ESLint reports zero errors and warnings.
+- Lines, functions, and branches coverage is at least 80%.
+- Husky blocks commits containing lint or test errors.
+- Both GitHub Actions jobs pass.
+
+Generated reports, coverage files, and dependencies
+are excluded from the Git repository.

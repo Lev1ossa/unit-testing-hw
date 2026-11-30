@@ -1,0 +1,8 @@
+{
+  "all": true,
+  "include": ["src/**/*.js"],
+  "exclude-after-remap": true,
+  "reporter": ["text", "html"],
+  "reports-dir": "coverage",
+  "temp-directory": "coverage/tmp"
+}
